@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discram AutoClicker</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #07010000;
+            background: linear-gradient(135deg, #0a0100 0%, #1a0300 50%, #0a0100 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            color: #fef2f2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Animated background particles */
+        .bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .spark {
+            position: absolute;
+            border-radius: 50%;
+            animation: rise linear infinite;
+            opacity: 0;
+        }
+        @keyframes rise {
+            0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 0.6; }
+            100% { transform: translateY(-10vh) translateX(20px); opacity: 0; }
+        }
+
+        /* Nav */
+        nav {
+            position: relative; z-index: 10;
+            width: 100%; max-width: 900px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 24px;
+        }
+        .logo {
+            font-size: 20px; font-weight: 800;
+            color: #fef2f2; letter-spacing: 1px;
+        }
+        .logo span { color: #dc2626; }
+        .nav-links a {
+            color: #d97706; text-decoration: none;
+            font-size: 13px; margin-left: 24px;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: #fef2f2; }
+
+        /* Hero */
+        .hero {
+            position: relative; z-index: 10;
+            text-align: center;
+            padding: 60px 24px 40px;
+            max-width: 700px;
+        }
+        .badge {
+            display: inline-block;
+            background: #1a0300;
+            border: 1px solid #3a0808;
+            color: #d97706;
+            font-size: 11px; font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+        h1 {
+            font-size: 52px; font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+        h1 .red { color: #dc2626; }
+        .subtitle {
+            font-size: 16px; color: #9ca3af;
+            line-height: 1.6; margin-bottom: 36px;
+        }
+
+        /* Download button */
+        .dl-btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: linear-gradient(135deg, #dc2626, #9d0208);
+            color: #fff; font-size: 16px; font-weight: 800;
+            padding: 16px 40px; border-radius: 10px;
+            text-decoration: none;
+            box-shadow: 0 0 30px rgba(220,38,38,0.4);
+            transition: all 0.2s;
+            border: 1px solid #ef4444;
+        }
+        .dl-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 50px rgba(220,38,38,0.6);
+        }
+        .dl-btn svg { width: 20px; height: 20px; }
+        .dl-note {
+            font-size: 11px; color: #6b2020;
+            margin-top: 12px;
+        }
+
+        /* Stats row */
+        .stats {
+            position: relative; z-index: 10;
+            display: flex; gap: 40px;
+            padding: 20px 0 50px;
+        }
+        .stat { text-align: center; }
+        .stat-num { font-size: 28px; font-weight: 900; color: #dc2626; }
+        .stat-lbl { font-size: 11px; color: #6b2020; margin-top: 2px; }
+
+        /* Features */
+        .features {
+            position: relative; z-index: 10;
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 16px; max-width: 900px; width: 100%;
+            padding: 0 24px 60px;
+        }
+        .feat {
+            background: #110200;
+            border: 1px solid #2a0808;
+            border-radius: 10px;
+            padding: 20px;
+            transition: border-color 0.2s;
+        }
+        .feat:hover { border-color: #dc2626; }
+        .feat-icon { font-size: 24px; margin-bottom: 10px; }
+        .feat-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+        .feat-desc { font-size: 12px; color: #9ca3af; line-height: 1.5; }
+
+        /* Preview */
+        .preview {
+            position: relative; z-index: 10;
+            max-width: 900px; width: 100%;
+            padding: 0 24px 60px;
+            text-align: center;
+        }
+        .preview h2 {
+            font-size: 28px; font-weight: 800;
+            margin-bottom: 24px;
+        }
+        .preview h2 span { color: #dc2626; }
+        .preview-box {
+            background: #110200;
+            border: 1px solid #2a0808;
+            border-radius: 12px;
+            padding: 30px;
+            display: inline-block;
+        }
+        .mock-window {
+            background: #090100;
+            border: 1px solid #3a0808;
+            border-radius: 8px;
+            width: 380px;
+            overflow: hidden;
+            text-align: left;
+        }
+        .mock-tb {
+            background: #130200;
+            padding: 8px 12px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 2px solid #d97706;
+        }
+        .mock-title { font-size: 13px; font-weight: 700; }
+        .mock-dot { font-size: 9px; color: #ef4444; font-weight: 700; }
+        .mock-body { padding: 14px; }
+        .mock-row {
+            display: flex; gap: 8px; margin-bottom: 10px;
+        }
+        .mock-card {
+            background: #1a0300;
+            border: 1px solid #3a0808;
+            border-radius: 6px;
+            padding: 8px 10px;
+            flex: 1;
+        }
+        .mock-lbl { font-size: 7px; color: #d97706; font-weight: 700; margin-bottom: 4px; }
+        .mock-val { font-size: 10px; color: #fef2f2; font-weight: 600; }
+        .mock-slider {
+            background: #1a0300;
+            border: 1px solid #3a0808;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+        .mock-track {
+            height: 4px; background: #3a0808;
+            border-radius: 2px; position: relative;
+        }
+        .mock-fill {
+            height: 100%; width: 40%;
+            background: #dc2626; border-radius: 2px;
+        }
+        .mock-kps {
+            font-size: 22px; font-weight: 900;
+            color: #fef2f2; text-align: right;
+        }
+        .mock-str { font-size: 9px; color: #16a34a; font-weight: 700; }
+        .mock-apply {
+            background: #dc2626;
+            border-radius: 5px;
+            padding: 8px;
+            text-align: center;
+            font-size: 11px; font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .mock-status {
+            display: flex; justify-content: space-between;
+            font-size: 9px;
+        }
+        .mock-off { color: #ef4444; font-weight: 700; }
+        .mock-kc  { color: #d97706; }
+
+        /* How to install */
+        .install {
+            position: relative; z-index: 10;
+            max-width: 700px; width: 100%;
+            padding: 0 24px 60px;
+        }
+        .install h2 {
+            font-size: 28px; font-weight: 800;
+            margin-bottom: 24px; text-align: center;
+        }
+        .install h2 span { color: #dc2626; }
+        .step {
+            display: flex; gap: 16px; align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .step-num {
+            background: #dc2626;
+            color: #fff; font-size: 13px; font-weight: 900;
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .step-text { font-size: 14px; color: #d1d5db; line-height: 1.6; }
+        .step-text strong { color: #fef2f2; }
+
+        /* Footer */
+        footer {
+            position: relative; z-index: 10;
+            border-top: 1px solid #1a0300;
+            width: 100%; text-align: center;
+            padding: 24px;
+            font-size: 12px; color: #3a0808;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 34px; }
+            .features { grid-template-columns: 1fr; }
+            .stats { gap: 20px; }
+            .mock-window { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Animated sparks -->
+<div class="bg" id="bg"></div>
+
+<!-- Nav -->
+<nav>
+    <div class="logo">Dis<span>cram</span></div>
+    <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#download">Download</a>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="download">
+    <div class="badge">⚡ FREE AUTOCLICKER</div>
+    <h1>The <span class="red">Fastest</span><br>AutoClicker</h1>
+    <p class="subtitle">
+        Up to 500 KPS with sub-millisecond precision.<br>
+        Set any key or mouse button. Zero lag. Native Windows app.
+    </p>
+
+    <!-- REPLACE href WITH YOUR GITHUB RELEASE DOWNLOAD LINK -->
+    <a class="dl-btn" href="https://github.com/YOUR_USERNAME/discram/releases/latest/download/Discram.exe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/>
+        </svg>
+        Download Discram.exe
+    </a>
+    <p class="dl-note">Windows 10/11 · 64-bit · No install required</p>
+</section>
+
+<!-- Stats -->
+<div class="stats">
+    <div class="stat"><div class="stat-num">500</div><div class="stat-lbl">Max KPS</div></div>
+    <div class="stat"><div class="stat-num">&lt;1ms</div><div class="stat-lbl">Response Time</div></div>
+    <div class="stat"><div class="stat-num">0%</div><div class="stat-lbl">FPS Impact</div></div>
+    <div class="stat"><div class="stat-num">Free</div><div class="stat-lbl">Forever</div></div>
+</div>
+
+<!-- Features -->
+<section class="features" id="features">
+    <div class="feat">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title">Up to 500 KPS</div>
+        <div class="feat-desc">QPF-based sub-millisecond timing. Clicks fire at the exact interval with no drift.</div>
+    </div>
+    <div class="feat">
+        <div class="feat-icon">🎯</div>
+        <div class="feat-title">Any Key or Mouse Button</div>
+        <div class="feat-desc">Set any keyboard key or mouse button as your spam key or activation key.</div>
+    </div>
+    <div class="feat">
+        <div class="feat-icon">🔥</div>
+        <div class="feat-title">Hold or Toggle Mode</div>
+        <div class="feat-desc">Hold your key to click, or toggle it on and off with a single press.</div>
+    </div>
+    <div class="feat">
+        <div class="feat-icon">🖥️</div>
+        <div class="feat-title">Zero FPS Impact</div>
+        <div class="feat-desc">Native Windows app built with WPF. No Python, no runtime. Idle CPU usage is near zero.</div>
+    </div>
+    <div class="feat">
+        <div class="feat-icon">💪</div>
+        <div class="feat-title">Strength Scaling</div>
+        <div class="feat-desc">Higher KPS fires more input events per interval — Low, Medium, High, Ultra, Maximum, AP.</div>
+    </div>
+    <div class="feat">
+        <div class="feat-icon">📦</div>
+        <div class="feat-title">Single .exe File</div>
+        <div class="feat-desc">No installer, no dependencies. Download and run. Works on Windows 10 and 11.</div>
+    </div>
+</section>
+
+<!-- Preview -->
+<section class="preview">
+    <h2>Clean <span>Dark UI</span></h2>
+    <div class="preview-box">
+        <div class="mock-window">
+            <div class="mock-tb">
+                <span class="mock-title">⚡ Discram AutoClicker</span>
+                <span class="mock-dot">● OFF</span>
+            </div>
+            <div class="mock-body">
+                <div class="mock-row">
+                    <div class="mock-card">
+                        <div class="mock-lbl">SPAM KEY</div>
+                        <div class="mock-val">Left Click</div>
+                    </div>
+                    <div class="mock-card">
+                        <div class="mock-lbl">MODE</div>
+                        <div class="mock-val">Hold</div>
+                    </div>
+                    <div class="mock-card">
+                        <div class="mock-lbl">ACTIVATION KEY</div>
+                        <div class="mock-val">F8</div>
+                    </div>
+                </div>
+                <div class="mock-slider">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                        <span style="font-size:7px;color:#d97706;font-weight:700">TARGET KPS (1-500)</span>
+                        <span class="mock-kps">200</span>
+                    </div>
+                    <div class="mock-track"><div class="mock-fill"></div></div>
+                    <div class="mock-str" style="margin-top:4px">Strength: Medium</div>
+                </div>
+                <div class="mock-apply">APPLY SETTINGS</div>
+                <div class="mock-status">
+                    <span class="mock-off">● Status: OFF</span>
+                    <span class="mock-kc">Real KPS: --</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How to install -->
+<section class="install" id="install">
+    <h2>How to <span>Get Started</span></h2>
+    <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text"><strong>Download Discram.exe</strong> using the button above.</div>
+    </div>
+    <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>Double-click Discram.exe</strong> to run it. No install needed.</div>
+    </div>
+    <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text"><strong>Set your spam key</strong> — click "Set Key" under SPAM KEY and press any key or mouse button.</div>
+    </div>
+    <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text"><strong>Set your activation key</strong> — click "Set Key" under ACTIVATION KEY and press any key.</div>
+    </div>
+    <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-text"><strong>Choose your KPS</strong> using the slider, then click <strong>APPLY SETTINGS</strong>.</div>
+    </div>
+    <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-text"><strong>Hold or press your activation key</strong> in-game to start clicking.</div>
+    </div>
+</section>
+
+<footer>
+    Discram AutoClicker — Free forever — by Richy
+</footer>
+
+<script>
+    // Generate sparks
+    const bg = document.getElementById('bg');
+    for (let i = 0; i < 30; i++) {
+        const s = document.createElement('div');
+        s.className = 'spark';
+        const size = Math.random() * 3 + 1;
+        s.style.cssText = `
+            width:${size}px; height:${size}px;
+            left:${Math.random()*100}%;
+            bottom:${Math.random()*100}%;
+            background: rgb(${200+Math.random()*55|0}, ${Math.random()*60|0}, 0);
+            animation-duration: ${4+Math.random()*6}s;
+            animation-delay: ${Math.random()*6}s;
+        `;
+        bg.appendChild(s);
+    }
+</script>
+</body>
+</html>
